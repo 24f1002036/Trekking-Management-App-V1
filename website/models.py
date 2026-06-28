@@ -3,13 +3,11 @@ from datetime import datetime
 
 db = SQLAlchemy()
 
-
 class Admin(db.Model):
   id = db.Column(db.Integer , primary_key = True)
   name = db.Column(db.String(100) , nullable= False)
   email = db.Column(db.String(150),  unique=True, nullable =False)
   password = db.Column(db.String(200),nullable=False)
-
 
 class Staff(db.Model):
   id = db.Column(db.Integer , primary_key = True)
@@ -21,7 +19,6 @@ class Staff(db.Model):
   created_at = db.Column(db.DateTime,default = datetime.utcnow)
   treks = db.relationship('Trek',backref='assigned_staff',lazy=True)
 
-
 class User(db.Model):
   id = db.Column(db.Integer , primary_key = True)
   name = db.Column(db.String(100) , nullable= False)
@@ -31,7 +28,6 @@ class User(db.Model):
   status = db.Column(db.String(20), default = 'Pending' )
   created_at = db.Column(db.DateTime,default = datetime.utcnow)
   bookings = db.relationship('Booking',backref='user',lazy = True)
-
 
 class Trek(db.Model):
   id = db.Column(db.Integer , primary_key = True)
@@ -48,7 +44,6 @@ class Trek(db.Model):
   description = db.Column(db.Text , default='')
   created_at = db.Column(db.DateTime,default=datetime.utcnow)
   bookings = db.relationship('Booking',backref='trek',lazy=True)
-
 
 class Booking(db.Model):
   id = db.Column(db.Integer , primary_key = True)
