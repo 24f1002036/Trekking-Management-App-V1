@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>Browse Treks</h4>
+
+<div class="card mb-3 mt-3">
+    <div class="card-body py-2">
+        <form method="GET" action="{{ url_for('user.browse_treks') }}" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="search" class="form-control" placeholder="Search treks..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="difficulty" class="form-select">
+                    <option value="">Difficulty: All</option>
+                    <option value="Easy" {{ 'selected' if difficulty == 'Easy' }}>Easy</option>
+                    <option value="Moderate" {{ 'selected' if difficulty == 'Moderate' }}>Moderate</option>
+                    <option value="Hard" {{ 'selected' if difficulty == 'Hard' }}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="location" class="form-control" placeholder="Location..." value="{{ location }}">
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for t in treks %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ t.name }}</h5>
+                <p class="text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ t.location }}</p>
+                <p class="mb-1">
+                    <span class="badge bg-{{ 'success' if t.difficulty == 'Easy' else 'warning text-dark' if t.difficulty == 'Moderate' else 'danger' }}">
+                        {{ t.difficulty }}
+                    </span>
+                    <span class="text-muted ms-2">{{ t.duration }} Days</span>
+                </p>
+                <p class="text-muted mb-0"><i class="bi bi-people me-1"></i>Available Slots: {{ t.available_slots }}</p>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('user.trek_detail', trek_id=t.id) }}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12"><p class="text-muted">No treks found matching your search.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

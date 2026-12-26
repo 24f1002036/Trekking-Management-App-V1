@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>Staff Management</h4>
+
+<div class="card mb-3 mt-3">
+    <div class="card-body py-2">
+        <form method="GET" action="{{ url_for('admin.staff') }}" class="d-flex gap-2">
+            <input type="text" name="search" class="form-control" placeholder="Search staff by name..." value="{{ search }}">
+            <select name="status" class="form-select w-auto">
+                <option value="">All</option>
+                <option value="Pending" {{ 'selected' if status_filter == 'Pending' }}>Pending</option>
+                <option value="Approved" {{ 'selected' if status_filter == 'Approved' }}>Approved</option>
+                <option value="Blacklisted" {{ 'selected' if status_filter == 'Blacklisted' }}>Blacklisted</option>
+            </select>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {{ 'active' if not status_filter }}" href="{{ url_for('admin.staff') }}">All</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ 'active' if status_filter == 'Pending' }}" href="{{ url_for('admin.staff', status='Pending') }}">
+            Pending <span class="badge bg-warning text-dark">{{ staff_list | selectattr('status', 'equalto', 'Pending') | list | length }}</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ 'active' if status_filter == 'Approved' }}" href="{{ url_for('admin.staff', status='Approved') }}">Approved</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ 'active' if status_filter == 'Blacklisted' }}" href="{{ url_for('admin.staff', status='Blacklisted') }}">Blacklisted</a>
+    </li>
+</ul>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Staff ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in staff_list %}
+                <tr>
+                    <td>S{{ '%04d'|format(s.id) }}</td>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.contact or '—' }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'warning text-dark' if s.status == 'Pending' else 'success' if s.status == 'Approved' else 'danger' }}">
+                            {{ s.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if s.status == 'Pending' %}
+                        <form method="POST" action="{{ url_for('admin.approve_staff', staff_id=s.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.blacklist_staff', staff_id=s.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                        </form>
+                        {% elif s.status == 'Approved' %}
+                        <form method="POST" action="{{ url_for('admin.blacklist_staff', staff_id=s.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Blacklist</button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin.approve_staff', staff_id=s.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">No staff found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

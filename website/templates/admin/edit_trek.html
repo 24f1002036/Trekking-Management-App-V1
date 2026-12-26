@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Edit Trek</h4>
+    <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary">← Back</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.edit_trek', trek_id=trek.id) }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Trek Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ trek.name }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-control" value="{{ trek.location }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Difficulty</label>
+                    <select name="difficulty" class="form-select" required>
+                        <option value="Easy" {{ 'selected' if trek.difficulty == 'Easy' }}>Easy</option>
+                        <option value="Moderate" {{ 'selected' if trek.difficulty == 'Moderate' }}>Moderate</option>
+                        <option value="Hard" {{ 'selected' if trek.difficulty == 'Hard' }}>Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Duration (Days)</label>
+                    <input type="number" name="duration" class="form-control" value="{{ trek.duration }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Total Slots</label>
+                    <input type="number" name="slots" class="form-control" value="{{ trek.total_slots }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Available Slots</label>
+                    <input type="number" name="available_slots" class="form-control" value="{{ trek.available_slots }}" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Assign Staff</label>
+                    <select name="staff_id" class="form-select">
+                        <option value="">None</option>
+                        {% for s in staff_list %}
+                        <option value="{{ s.id }}" {{ 'selected' if trek.staff_id == s.id }}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="Pending" {{ 'selected' if trek.status == 'Pending' }}>Pending</option>
+                        <option value="Approved" {{ 'selected' if trek.status == 'Approved' }}>Approved</option>
+                        <option value="Open" {{ 'selected' if trek.status == 'Open' }}>Open</option>
+                        <option value="Closed" {{ 'selected' if trek.status == 'Closed' }}>Closed</option>
+                        <option value="Completed" {{ 'selected' if trek.status == 'Completed' }}>Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" value="{{ trek.start_date }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control" value="{{ trek.end_date }}">
+                </div>
+                <div class="col-md-8 mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3">{{ trek.description }}</textarea>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{{ url_for('admin.treks') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

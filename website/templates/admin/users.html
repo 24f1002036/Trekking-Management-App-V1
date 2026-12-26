@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>Users</h4>
+<div class="card mb-3 mt-3">
+    <div class="card-body py-2">
+        <form method="GET" action="{{ url_for('admin.users') }}" class="d-flex gap-2">
+            <input type="text" name="search" class="form-control" placeholder="Search users by name..." value="{{ search }}">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Contact</th>
+                    <th>Registered On</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>U{{ '%04d'|format(u.id) }}</td>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.contact or '—' }}</td>
+                    <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if u.status == 'Active' else 'danger' }}">{{ u.status }}</span>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.blacklist_user', user_id=u.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-{{ 'outline-danger' if u.status == 'Active' else 'outline-success' }}">
+                                {{ 'Blacklist' if u.status == 'Active' else 'Restore' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

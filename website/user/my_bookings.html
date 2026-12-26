@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>My Bookings</h4>
+<div class="card mt-3">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Trek Name</th>
+                    <th>Location</th>
+                    <th>Booking Date</th>
+                    <th>Trek Status</th>
+                    <th>Booking Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td>B{{ '%04d'|format(b.id) }}</td>
+                    <td>{{ b.trek.name }}</td>
+                    <td>{{ b.trek.location }}</td>
+                    <td>{{ b.booking_date.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'primary' if b.trek.status == 'Open' else 'secondary' if b.trek.status == 'Completed' else 'warning text-dark' }}">
+                            {{ b.trek.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ 'success' if b.status == 'Booked' else 'secondary' if b.status == 'Completed' else 'danger' }}">
+                            {{ b.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if b.status == 'Booked' %}
+                        <form method="POST" action="{{ url_for('user.cancel_booking', booking_id=b.id) }}" onsubmit="return confirm('Cancel this booking?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted">No bookings yet. <a href="{{ url_for('user.browse_treks') }}">Browse Treks</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

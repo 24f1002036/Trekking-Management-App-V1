@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>My Treks</h4>
+<div class="row mt-3">
+    {% for t in treks %}
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h5 class="card-title">{{ t.name }}</h5>
+                    <span class="badge bg-{{ 'primary' if t.status == 'Open' else 'secondary' if t.status == 'Closed' else 'success' if t.status == 'Completed' else 'warning text-dark' }}">
+                        {{ t.status }}
+                    </span>
+                </div>
+                <p class="text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ t.location }}</p>
+                <p class="text-muted mb-1"><i class="bi bi-calendar me-1"></i>{{ t.duration }} Days</p>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-people me-1"></i>
+                    {{ t.bookings|selectattr('status', 'equalto', 'Booked')|list|length }} participants |
+                    {{ t.available_slots }} slots left
+                </p>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('staff.manage_trek', trek_id=t.id) }}" class="btn btn-sm btn-primary">Manage Trek</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12"><p class="text-muted">No treks assigned to you yet.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}
